@@ -2,7 +2,7 @@
 
 This repo is a reference SML model covering the full SML feature surface (~36k tokens). Do not load it whole.
 
-1. Writing SML from scratch? Load [sml-models-tutorials-example-small](https://github.com/diannewood/sml-models-tutorials-example-small) first.
+1. Writing SML from scratch? Load [sml-models-tutorials-example-small](https://github.com/semanticdatalayer/sml-models-tutorials-example-small) first.
 2. Find the feature in the `README.md` feature index, then open only that file.
 3. Check property names and allowed values in the spec: [sml-reference](https://github.com/semanticdatalayer/SML/tree/main/sml-reference). If this model and the spec disagree, follow the spec.
 4. Run `sml-cli validate <folder>` on your model. A clean result does not prove that it deploys or returns correct numbers.

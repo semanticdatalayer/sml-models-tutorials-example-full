@@ -2,7 +2,7 @@
 
 Reference. Find the feature in the index, open only that file.
 
-TPC-DS retail model (Snowflake `atscale_tutorial_data.tpcds`), SML 1.8. It covers the SML feature surface with realistic metrics and dimensions. New to SML? Start with [sml-models-tutorials-example-small](https://github.com/diannewood/sml-models-tutorials-example-small).
+TPC-DS retail model (Snowflake `atscale_tutorial_data.tpcds`), SML 1.8. It covers the SML feature surface with realistic metrics and dimensions. New to SML? Start with [sml-models-tutorials-example-small](https://github.com/semanticdatalayer/sml-models-tutorials-example-small).
 
 Check it with `sml-cli validate .`. A "latest supported version" warning is expected.
 

@@ -1,0 +1,8 @@
+unique_name: Store Sales YoY Growth Pct
+object_type: metric_calc
+label: Store Sales YoY Growth Pct
+description: Year-over-year growth in store sales amount as a percentage. YoY, year over year, growth rate, percent change versus the same period last year, along the month drill path.
+# Reuses the Prior Year calc, so "last year" has one definition. Guard both sides: the first year has
+# no prior year, and a year with no sales yet would show -100%.
+expression: "CASE WHEN ISEMPTY([Measures].[Store Sales Prior Year]) OR ISEMPTY([Measures].[Store Sales Amount]) THEN NULL ELSE ([Measures].[Store Sales Amount] - [Measures].[Store Sales Prior Year]) / [Measures].[Store Sales Prior Year] END"
+format: percent

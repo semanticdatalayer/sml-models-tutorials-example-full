@@ -1,0 +1,13 @@
+unique_name: Quantity On Hand EOP
+object_type: metric
+label: Quantity On Hand EOP
+description: End-of-period on-hand inventory (last date with data in the selected period).
+calculation_method: sum
+dataset: inventory
+column: inv_quantity_on_hand
+semi_additive:
+  position: last
+  relationships:
+    - inventory_Date_Dimension_Inventory
+    - inventory_Date_Dimension_Inventory_1
+format: "#,##0"

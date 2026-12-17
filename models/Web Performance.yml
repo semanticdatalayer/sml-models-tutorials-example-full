@@ -1,0 +1,128 @@
+unique_name: Web Performance
+object_type: model
+label: Web Performance
+description: Web channel sales. One row per order line in web_sales. Principal dimensions are Date, Product, Customer, Web Site, Ship Mode, and Fulfilling Warehouse; main metrics cover web sales and shipping.
+visible: true
+include_default_drillthrough: true
+
+relationships:
+  - unique_name: web_sales_Date_Dimension_Sold
+    from:
+      dataset: web_sales
+      join_columns:
+        - ws_sold_date_sk
+    to:
+      dimension: Date Dimension
+      level: Calendar Day Week
+    role_play: "Sold {0}"
+  - unique_name: web_sales_Date_Dimension_Sold_1
+    from:
+      dataset: web_sales
+      join_columns:
+        - ws_sold_date_sk
+    to:
+      dimension: Date Dimension
+      level: Calendar Day
+    role_play: "Sold {0}"
+  - unique_name: web_sales_Date_Dimension_Ship
+    from:
+      dataset: web_sales
+      join_columns:
+        - ws_ship_date_sk
+    to:
+      dimension: Date Dimension
+      level: Calendar Day Week
+    role_play: "Ship {0}"
+  - unique_name: web_sales_Date_Dimension_Ship_1
+    from:
+      dataset: web_sales
+      join_columns:
+        - ws_ship_date_sk
+    to:
+      dimension: Date Dimension
+      level: Calendar Day
+    role_play: "Ship {0}"
+  - unique_name: web_sales_Time_Dimension_Sold
+    from:
+      dataset: web_sales
+      join_columns:
+        - ws_sold_time_sk
+    to:
+      dimension: Time Dimension
+      level: Time
+    role_play: "Sold {0}"
+  - unique_name: web_sales_Product
+    from:
+      dataset: web_sales
+      join_columns:
+        - ws_item_sk
+    to:
+      dimension: Product
+      level: Product
+  - unique_name: web_sales_Customer_Bill
+    from:
+      dataset: web_sales
+      join_columns:
+        - ws_bill_customer_sk
+    to:
+      dimension: Customer Dimension
+      level: Customer
+  - unique_name: web_sales_Customer_Address_Ship
+    from:
+      dataset: web_sales
+      join_columns:
+        - ws_ship_addr_sk
+    to:
+      dimension: Customer Address
+      level: Address
+    role_play: "Ship {0}"
+  - unique_name: web_sales_Household_Demographics
+    from:
+      dataset: web_sales
+      join_columns:
+        - ws_bill_hdemo_sk
+    to:
+      dimension: Household Demographics
+      level: Household
+  - unique_name: web_sales_Ship_Mode
+    from:
+      dataset: web_sales
+      join_columns:
+        - ws_ship_mode_sk
+    to:
+      dimension: Ship Mode
+      level: Ship Mode
+  - unique_name: web_sales_Fulfilling_Warehouse
+    from:
+      dataset: web_sales
+      join_columns:
+        - ws_warehouse_sk
+    to:
+      dimension: Fulfilling Warehouse
+      level: Warehouse
+  - unique_name: web_sales_Web_Site
+    from:
+      dataset: web_sales
+      join_columns:
+        - ws_web_site_sk
+    to:
+      dimension: Web Site
+      level: Web Site
+  - unique_name: web_sales_Promotions
+    from:
+      dataset: web_sales
+      join_columns:
+        - ws_promo_sk
+    to:
+      dimension: Promotions
+      level: Promotion
+
+metrics:
+  - unique_name: Web Sales Amount
+    folder: Web Sales
+  - unique_name: Web Sales Quantity
+    folder: Web Sales
+  - unique_name: Web Net Profit
+    folder: Web Sales
+  - unique_name: Web Ship Cost Dedup
+    folder: Web Sales

@@ -1,0 +1,15 @@
+unique_name: State Security
+object_type: row_security
+label: State Security
+description: Restricts customer-address states to those each user is entitled to see. Scope all so the filter applies to fact/measure queries, not only dimension-only browsing.
+# Attribute filter, wired inside the dimension (dimensions/Customer Address.yml, State level).
+# scope: related secures only dimension-only queries and is dropped once a measure is selected.
+# Use all (or fact) to secure measure queries.
+# use_filter_key: true with scope: all errors ("Unexpected result type from provider query") on SQL queries; keep false.
+dataset: security_users
+filter_key_column: state
+ids_column: username
+id_type: user
+scope: all
+use_filter_key: false
+secure_totals: true

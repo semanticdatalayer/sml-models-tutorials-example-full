@@ -1,0 +1,35 @@
+unique_name: Sales Ticket
+object_type: dimension
+label: Sales Ticket
+description: Register ticket number shared by store sales and store returns, so sales and their returns line up on the same ticket member.
+is_degenerate: true
+
+hierarchies:
+  - unique_name: Sales Ticket Hierarchy
+    label: Sales Ticket Hierarchy
+    folder: Ticket Attributes
+    filter_empty: "yes"
+    levels:
+      - unique_name: Ticket Number
+
+level_attributes:
+  - unique_name: Ticket Number
+    label: Ticket Number
+    description: Register ticket number.
+    exclude_from_dim_agg: true
+    exclude_from_fact_agg: true
+    # One degenerate attribute fed by several fact datasets: list one entry per fact,
+    # all is_unique_key: false. A ticket's sales and returns land on the same member.
+    shared_degenerate_columns:
+      - dataset: store_sales
+        name_column: ss_ticket_number
+        key_columns:
+          - ss_ticket_number
+        sort_column: ss_ticket_number
+        is_unique_key: false
+      - dataset: store_returns
+        name_column: sr_ticket_number
+        key_columns:
+          - sr_ticket_number
+        sort_column: sr_ticket_number
+        is_unique_key: false

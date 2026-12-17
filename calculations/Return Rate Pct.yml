@@ -1,0 +1,9 @@
+unique_name: Return Rate Pct
+object_type: metric_calc
+label: Return Rate Pct
+description: Returned merchandise value as a share of store sales.
+# Guard the denominator with ISEMPTY so empty periods return NULL, not an error.
+# Slice a cross-fact ratio by dimensions both facts join (Product, Store, Customer). Sales use the Sold
+# date and returns the Return date, so by any date one side is empty and the rate is NULL.
+expression: "CASE WHEN ISEMPTY([Measures].[Store Sales Amount]) THEN NULL ELSE [Measures].[Return Amount]/[Measures].[Store Sales Amount] END"
+format: percent

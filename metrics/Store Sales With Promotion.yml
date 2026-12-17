@@ -1,0 +1,8 @@
+unique_name: Store Sales With Promotion
+object_type: metric
+label: Store Sales With Promotion
+description: Store sale lines attached to a promotion.
+calculation_method: count non-null
+dataset: store_sales
+column: ss_promo_sk
+format: "#,##0"

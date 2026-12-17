@@ -1,0 +1,8 @@
+unique_name: Average Store Sales Price
+object_type: metric
+label: Average Store Sales Price
+description: Average unit selling price in stores.
+calculation_method: average
+dataset: store_sales
+column: ss_sales_price
+format: "$#,##0.00"

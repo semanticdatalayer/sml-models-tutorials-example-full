@@ -1,0 +1,7 @@
+unique_name: Net Margin Pct Helper
+object_type: metric_calc
+label: Net Margin Pct Helper
+description: Store net profit as a share of store sales. Hidden helper used while authoring.
+expression: "CASE WHEN ISEMPTY([Measures].[Store Sales Amount]) THEN NULL ELSE [Measures].[Store Net Profit]/[Measures].[Store Sales Amount] END"
+format: percent
+is_hidden: true

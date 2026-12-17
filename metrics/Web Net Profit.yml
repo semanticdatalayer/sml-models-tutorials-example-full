@@ -1,0 +1,8 @@
+unique_name: Web Net Profit
+object_type: metric
+label: Web Net Profit
+description: Net profit on web sales.
+calculation_method: sum
+dataset: web_sales
+column: ws_net_profit
+format: "$#,##0.00"

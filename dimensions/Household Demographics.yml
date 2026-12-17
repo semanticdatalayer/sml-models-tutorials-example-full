@@ -1,0 +1,98 @@
+unique_name: Household Demographics
+object_type: dimension
+label: Household Demographics
+description: Household demographic profiles with a two-hop income rollup snowflaked from the income_band and income_tier tables.
+
+hierarchies:
+  - unique_name: Household Hierarchy
+    label: Household Hierarchy
+    description: Households grouped by income band.
+    folder: Household Attributes
+    filter_empty: "yes"
+    levels:
+      # Chained (2-hop) snowflake: income_tier <- income_band <- household_demographics.
+      - unique_name: Income Tier
+      - unique_name: Income Band
+        secondary_attributes:
+          - unique_name: Income Lower Bound
+            label: Income Lower Bound
+            dataset: income_band
+            folder: Household Attributes
+            key_columns:
+              - ib_lower_bound
+            name_column: ib_lower_bound
+          - unique_name: Income Upper Bound
+            label: Income Upper Bound
+            dataset: income_band
+            folder: Household Attributes
+            key_columns:
+              - ib_upper_bound
+            name_column: ib_upper_bound
+      - unique_name: Household
+        secondary_attributes:
+          - unique_name: Buy Potential
+            label: Buy Potential
+            description: Household buying potential band.
+            dataset: household_demographics
+            folder: Household Attributes
+            key_columns:
+              - hd_buy_potential
+            name_column: hd_buy_potential
+          - unique_name: Household Dependent Count
+            label: Household Dependent Count
+            dataset: household_demographics
+            folder: Household Attributes
+            key_columns:
+              - hd_dep_count
+            name_column: hd_dep_count
+          - unique_name: Vehicle Count
+            label: Vehicle Count
+            dataset: household_demographics
+            folder: Household Attributes
+            key_columns:
+              - hd_vehicle_count
+            name_column: hd_vehicle_count
+
+level_attributes:
+  - unique_name: Income Tier
+    label: Income Tier
+    description: Income tier - Low, Mid or High - grouping the income bands.
+    dataset: income_tier
+    key_columns:
+      - income_tier_key
+    name_column: income_tier_label
+    sort_column: income_tier_sort
+  - unique_name: Income Band
+    label: Income Band
+    description: Household income range, labeled as a dollar range.
+    dataset: income_band
+    key_columns:
+      - ib_income_band_sk
+    name_column: income_band_label
+    sort_column: ib_lower_bound
+  - unique_name: Household
+    label: Household Profile
+    description: Household demographic profile leaf.
+    dataset: household_demographics
+    is_unique_key: true
+    key_columns:
+      - hd_demo_sk
+    name_column: hd_demo_sk
+
+relationships:
+  - unique_name: IncomeBand_IncomeTier
+    from:
+      dataset: income_band
+      join_columns:
+        - income_tier_key
+    to:
+      level: Income Tier
+    type: snowflake
+  - unique_name: HouseholdDemographics_IncomeBand
+    from:
+      dataset: household_demographics
+      join_columns:
+        - hd_income_band_sk
+    to:
+      level: Income Band
+    type: snowflake

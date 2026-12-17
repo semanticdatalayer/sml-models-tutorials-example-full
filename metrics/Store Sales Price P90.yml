@@ -1,0 +1,11 @@
+unique_name: Store Sales Price P90
+object_type: metric
+label: Store Sales Price P90
+description: 90th percentile store unit price.
+calculation_method: percentile
+dataset: store_sales
+column: ss_sales_price
+compression: 500
+custom_quantiles:
+  - 0.9
+format: "$#,##0.00"

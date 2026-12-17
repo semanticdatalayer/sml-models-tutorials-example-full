@@ -1,0 +1,402 @@
+unique_name: Retail Sales
+object_type: model
+label: Retail Sales
+description: Store channel retail activity. One row per ticket line in store_sales, per return line in store_returns, and per item-warehouse-week snapshot in inventory. Principal dimensions are Date, Product, Customer, and Store; main metrics cover sales, returns, and on-hand inventory.
+visible: true
+include_default_drillthrough: true
+
+relationships:
+  # Dual date-leaf role-play: wire the same date FK to both day leaves (Calendar Day = month path,
+  # Calendar Day Week = week path) under one role_play prefix, so facts roll up either path.
+  # Omitting a leaf loses that path.
+  - unique_name: store_sales_Date_Dimension_Sold
+    from:
+      dataset: store_sales
+      join_columns:
+        - ss_sold_date_sk
+    to:
+      dimension: Date Dimension
+      level: Calendar Day Week
+    role_play: "Sold {0}"
+  - unique_name: store_sales_Date_Dimension_Sold_1
+    from:
+      dataset: store_sales
+      join_columns:
+        - ss_sold_date_sk
+    to:
+      dimension: Date Dimension
+      level: Calendar Day
+    role_play: "Sold {0}"
+  - unique_name: store_sales_Time_Dimension_Sold
+    from:
+      dataset: store_sales
+      join_columns:
+        - ss_sold_time_sk
+    to:
+      dimension: Time Dimension
+      level: Time
+    role_play: "Sold {0}"
+  - unique_name: store_sales_Product
+    from:
+      dataset: store_sales
+      join_columns:
+        - ss_item_sk
+    to:
+      dimension: Product
+      level: Product
+  # Not role-played on purpose. Role-playing this join also prefixes everything reached through
+  # Customer's embedded relationships ([Bill State]), so the plain Customer Address stops joining
+  # store_sales: sales by State return NULL with an unrelated-dimensions warning.
+  - unique_name: store_sales_Customer
+    from:
+      dataset: store_sales
+      join_columns:
+        - ss_customer_sk
+    to:
+      dimension: Customer Dimension
+      level: Customer
+  - unique_name: store_sales_Customer_Demographics
+    from:
+      dataset: store_sales
+      join_columns:
+        - ss_cdemo_sk
+    to:
+      dimension: Customer Demographics
+      level: Customer Demographics
+  - unique_name: store_sales_Household_Demographics
+    from:
+      dataset: store_sales
+      join_columns:
+        - ss_hdemo_sk
+    to:
+      dimension: Household Demographics
+      level: Household
+  # Role-play is safe here: Customer Address embeds only its row security, no other dimension, and has
+  # no in-dimension metric.
+  # Customer Address carries State Security, so every fact with an address joins it the same way
+  # (see store_returns_Customer_Address). Otherwise the facts are filtered differently.
+  - unique_name: store_sales_Customer_Address
+    from:
+      dataset: store_sales
+      join_columns:
+        - ss_addr_sk
+    to:
+      dimension: Customer Address
+      level: Address
+    role_play: "Sale {0}"
+  - unique_name: store_sales_Store
+    from:
+      dataset: store_sales
+      join_columns:
+        - ss_store_sk
+    to:
+      dimension: Store Dimension
+      level: Store
+  - unique_name: store_sales_Promotions
+    from:
+      dataset: store_sales
+      join_columns:
+        - ss_promo_sk
+    to:
+      dimension: Promotions
+      level: Promotion
+  # Many-to-many join: a compound key (ticket + item) to the bridge dimension.
+  - unique_name: store_sales_Return_Reasons_Bridge
+    from:
+      dataset: store_sales
+      join_columns:
+        - ss_ticket_number
+        - ss_item_sk
+    to:
+      dimension: Return Reasons Bridge
+      level: Return Line
+  # Row security: join every fact that has the secured key (see store_returns_Store_Security). A fact
+  # left out stays unfiltered, and ratios across facts are then wrong.
+  - unique_name: store_sales_Store_Security
+    from:
+      dataset: store_sales
+      join_columns:
+        - ss_store_sk
+    to:
+      row_security: Store Security
+  - unique_name: store_returns_Date_Dimension_Return
+    from:
+      dataset: store_returns
+      join_columns:
+        - sr_returned_date_sk
+    to:
+      dimension: Date Dimension
+      level: Calendar Day Week
+    role_play: "Return {0}"
+  - unique_name: store_returns_Date_Dimension_Return_1
+    from:
+      dataset: store_returns
+      join_columns:
+        - sr_returned_date_sk
+    to:
+      dimension: Date Dimension
+      level: Calendar Day
+    role_play: "Return {0}"
+  - unique_name: store_returns_Time_Dimension_Return
+    from:
+      dataset: store_returns
+      join_columns:
+        - sr_return_time_sk
+    to:
+      dimension: Time Dimension
+      level: Time
+    role_play: "Return {0}"
+  - unique_name: store_returns_Product
+    from:
+      dataset: store_returns
+      join_columns:
+        - sr_item_sk
+    to:
+      dimension: Product
+      level: Product
+  - unique_name: store_returns_Customer
+    from:
+      dataset: store_returns
+      join_columns:
+        - sr_customer_sk
+    to:
+      dimension: Customer Dimension
+      level: Customer
+  - unique_name: store_returns_Customer_Address
+    from:
+      dataset: store_returns
+      join_columns:
+        - sr_addr_sk
+    to:
+      dimension: Customer Address
+      level: Address
+    role_play: "Return {0}"
+  - unique_name: store_returns_Store
+    from:
+      dataset: store_returns
+      join_columns:
+        - sr_store_sk
+    to:
+      dimension: Store Dimension
+      level: Store
+  - unique_name: store_returns_Return_Reason
+    from:
+      dataset: store_returns
+      join_columns:
+        - sr_reason_sk
+    to:
+      dimension: Return Reason
+      level: Return Reason
+  - unique_name: store_returns_Store_Security
+    from:
+      dataset: store_returns
+      join_columns:
+        - sr_store_sk
+    to:
+      row_security: Store Security
+  - unique_name: inventory_Date_Dimension_Inventory
+    from:
+      dataset: inventory
+      join_columns:
+        - inv_date_sk
+    to:
+      dimension: Date Dimension
+      level: Calendar Day Week
+    role_play: "Inventory {0}"
+  - unique_name: inventory_Date_Dimension_Inventory_1
+    from:
+      dataset: inventory
+      join_columns:
+        - inv_date_sk
+    to:
+      dimension: Date Dimension
+      level: Calendar Day
+    role_play: "Inventory {0}"
+  - unique_name: inventory_Product
+    from:
+      dataset: inventory
+      join_columns:
+        - inv_item_sk
+    to:
+      dimension: Product
+      level: Product
+  - unique_name: inventory_Fulfilling_Warehouse
+    from:
+      dataset: inventory
+      join_columns:
+        - inv_warehouse_sk
+    to:
+      dimension: Fulfilling Warehouse
+      level: Warehouse
+
+# Degenerate dimensions have no join; attach them here by name.
+dimensions:
+  - Sales Ticket
+  - Net Profit Tier
+  - Sales Price Tier
+
+metrics:
+  - unique_name: Store Sales Amount
+    folder: Store Sales
+  - unique_name: Store Sales Quantity
+    folder: Store Sales
+  - unique_name: Average Store Sales Price
+    folder: Store Sales
+  - unique_name: Minimum Store Sales Price
+    folder: Store Sales
+  - unique_name: Maximum Store Sales Price
+    folder: Store Sales
+  - unique_name: Store Net Profit
+    folder: Store Sales
+  - unique_name: Store Distinct Customers
+    folder: Store Sales
+  - unique_name: Store Distinct Items Estimate
+    folder: Store Sales
+  - unique_name: Store Sales With Promotion
+    folder: Store Sales
+  - unique_name: Store Coupon Amount
+    folder: Store Sales
+  - unique_name: Purchased Amount in Store
+    folder: Store Sales
+  - unique_name: Store Sales Amount First Ticket
+    folder: Store Sales
+  - unique_name: Store Row Count
+    folder: Store Sales
+  - unique_name: Loss Making Sale Lines
+    folder: Store Sales
+  - unique_name: Store Sales Price Std Dev
+    folder: Store Sales Statistics
+  - unique_name: Store Sales Price Std Dev Pop
+    folder: Store Sales Statistics
+  - unique_name: Store Sales Price Variance
+    folder: Store Sales Statistics
+  - unique_name: Store Sales Price Variance Pop
+    folder: Store Sales Statistics
+  - unique_name: Median Store Sales Price
+    folder: Store Sales Statistics
+  - unique_name: Store Sales Price Quartiles
+    folder: Store Sales Statistics
+  - unique_name: Store Sales Price P90
+    folder: Store Sales Statistics
+  - unique_name: Return Amount
+    folder: Store Returns
+  - unique_name: Return Quantity
+    folder: Store Returns
+  - unique_name: Returns Count
+    folder: Store Returns
+  - unique_name: Refunded Cash
+    folder: Store Returns
+  - unique_name: Quantity On Hand EOP
+    folder: Inventory
+  - unique_name: Quantity On Hand BOP
+    folder: Inventory
+  - unique_name: Quantity On Hand Last Child
+    folder: Inventory
+  - unique_name: Average Selling Price
+    folder: Ratios and Time Calcs
+  - unique_name: Return Rate Pct
+    folder: Ratios and Time Calcs
+  - unique_name: Store Sales YTD
+    folder: Ratios and Time Calcs
+  - unique_name: Store Sales Prior Year
+    folder: Ratios and Time Calcs
+  - unique_name: Store Sales YoY Growth Pct
+    folder: Ratios and Time Calcs
+  - unique_name: Net Sales After Returns
+    folder: Ratios and Time Calcs
+  - unique_name: Net Margin Pct Helper
+    folder: Ratios and Time Calcs
+
+# Perspective: a filtered cube of this model. Everything listed is HIDDEN from it.
+# relationships_path picks which role-played instance an entry refers to.
+perspectives:
+  - unique_name: Executive View
+    metrics:
+      - Store Sales Price Std Dev Pop
+      - Store Sales Price Variance
+      - Store Sales Price Variance Pop
+      - Store Sales Amount First Ticket
+    dimensions:
+      # Hides the Sold copy of Time Dimension only; Return Time stays visible.
+      - name: Time Dimension
+        relationships_path:
+          - store_sales_Time_Dimension_Sold
+      - name: Customer Dimension
+        secondary_attributes:
+          - First Name
+          - Last Name
+          - Email Address
+      - name: Customer Demographics
+        hierarchies:
+          - name: Marital Status Hierarchy
+            level: Marital Status
+      - name: Date Dimension
+        hierarchies:
+          - name: Date Week Hierarchy
+            level: Calendar Year Week
+        relationships_path:
+          - store_sales_Date_Dimension_Sold
+
+drillthroughs:
+  - unique_name: Ticket Line Detail
+    notes: Row-level ticket detail for store sales investigations.
+    attributes:
+      - name: Ticket Number
+        dimension: Sales Ticket
+      - name: Product
+        dimension: Product
+      - name: Store
+        dimension: Store Dimension
+      - name: Calendar Day
+        dimension: Date Dimension
+        relationships_path:
+          - store_sales_Date_Dimension_Sold_1
+    metrics:
+      - Store Sales Amount
+      - Store Sales Quantity
+      - Store Net Profit
+  - unique_name: Return Detail
+    notes: Return lines with their reasons.
+    attributes:
+      - name: Ticket Number
+        dimension: Sales Ticket
+      - name: Return Reason
+        dimension: Return Reason
+    metrics:
+      - Return Amount
+      - Return Quantity
+
+# relationships_path is required on an attribute of a role-played dimension, or it is ambiguous.
+# Tested 2026-12: queries never read this aggregate, with or without State Security, caching or a
+# Store Security row_security attribute; a system aggregate answers them. Cause not found. Only
+# row_security wired by a model relationship (Store Security) may be listed in a UDA's attributes.
+aggregates:
+  - unique_name: agg_store_sales_month
+    label: Store Sales by Month and Store
+    caching: engine-memory
+    attributes:
+      - name: Calendar Month
+        dimension: Date Dimension
+        distribution: name+key
+        relationships_path:
+          - store_sales_Date_Dimension_Sold_1
+      - name: Store
+        dimension: Store Dimension
+        partition: key
+        distribution: key
+    metrics:
+      - Store Sales Amount
+      - Store Sales Quantity
+      - Store Net Profit
+
+partitions:
+  - unique_name: Retail Sales.Date Dimension.Calendar Year.partition
+    dimension: Date Dimension
+    attribute: Calendar Year
+    type: key
+    relationships_path:
+      - store_sales_Date_Dimension_Sold_1
+
+dataset_properties:
+  store_sales:
+    create_hinted_aggregate: true

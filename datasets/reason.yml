@@ -1,0 +1,15 @@
+unique_name: reason
+object_type: dataset
+label: reason
+description: Reference table of return reasons.
+connection_id: Connection - TPCDS
+table: reason
+immutable: true
+
+columns:
+  - name: r_reason_sk
+    data_type: long
+  - name: r_reason_id
+    data_type: string
+  - name: r_reason_desc
+    data_type: string

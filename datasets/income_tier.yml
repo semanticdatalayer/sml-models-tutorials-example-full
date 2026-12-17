@@ -1,0 +1,22 @@
+unique_name: income_tier
+object_type: dataset
+label: income_tier
+description: Income tier reference (Low / Mid / High), derived from the income_band bounds.
+connection_id: Connection - TPCDS
+# A raw sql: string reaches the warehouse verbatim; unlike table:, identifiers are not quoted
+# for you. Quote every identifier. A wrong name fails at query time; validate and deploy still pass.
+# Qualify only as far as the connection's session context needs (here schema, not database).
+# Query one member of any new sql: dataset after deploying.
+sql: "SELECT DISTINCT CASE WHEN \"ib_upper_bound\" <= 60000 THEN 'Low' WHEN \"ib_upper_bound\" <= 140000 THEN 'Mid' ELSE 'High' END AS \"income_tier_key\", CASE WHEN \"ib_upper_bound\" <= 60000 THEN 'Low' WHEN \"ib_upper_bound\" <= 140000 THEN 'Mid' ELSE 'High' END AS \"income_tier_label\", CASE WHEN \"ib_upper_bound\" <= 60000 THEN 1 WHEN \"ib_upper_bound\" <= 140000 THEN 2 ELSE 3 END AS \"income_tier_sort\" FROM \"tpcds\".\"income_band\""
+immutable: true
+# SML 1.8. Lets the engine materialize this sql: dataset. Only valid on sql: datasets. It is a hint:
+# in testing (2026-12) queries still inlined the SQL.
+qds_materialization: true
+
+columns:
+  - name: income_tier_key
+    data_type: string
+  - name: income_tier_label
+    data_type: string
+  - name: income_tier_sort
+    data_type: int

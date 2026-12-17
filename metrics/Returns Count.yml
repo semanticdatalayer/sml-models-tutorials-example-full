@@ -1,0 +1,10 @@
+unique_name: Returns Count
+object_type: metric
+label: Returns Count
+description: Number of return lines.
+# Count a key column that is never NULL. Do not SUM a constant-1 `sql: "1"` column: under row security
+# the engine pads the fact with outer joins and counts the padding rows too.
+calculation_method: count non-null
+dataset: store_returns
+column: sr_item_sk
+format: "#,##0"

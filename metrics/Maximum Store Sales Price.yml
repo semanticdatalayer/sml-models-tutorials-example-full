@@ -1,0 +1,8 @@
+unique_name: Maximum Store Sales Price
+object_type: metric
+label: Maximum Store Sales Price
+description: Highest unit selling price in stores.
+calculation_method: maximum
+dataset: store_sales
+column: ss_sales_price
+format: "$#,##0.00"

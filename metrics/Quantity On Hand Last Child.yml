@@ -1,0 +1,16 @@
+unique_name: Quantity On Hand Last Child
+object_type: metric
+label: Quantity On Hand Last Child
+description: On-hand inventory at the last child period of the selected member.
+calculation_method: sum
+dataset: inventory
+column: inv_quantity_on_hand
+semi_additive:
+  # last_child takes the last child of the queried member (last month under a quarter);
+  # position: last takes the latest dated leaf overall. On this data both give the same numbers, since
+  # the last snapshot of a period always falls in its last month.
+  position: last_child
+  relationships:
+    - inventory_Date_Dimension_Inventory
+    - inventory_Date_Dimension_Inventory_1
+format: "#,##0"

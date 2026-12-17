@@ -1,0 +1,9 @@
+unique_name: Loss Making Sale Lines
+object_type: metric
+label: Loss Making Sale Lines
+description: Number of store sale lines sold at a loss (net profit below zero).
+# SML 1.8. count_if counts rows where the boolean column is true.
+calculation_method: count_if
+dataset: store_sales
+column: ss_is_loss_line
+format: "#,##0"

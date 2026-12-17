@@ -1,0 +1,8 @@
+unique_name: Purchased Amount in Store
+object_type: metric
+label: Purchased Amount in Store
+description: Blended purchase amount computed from list, wholesale, discount, and sales price.
+calculation_method: sum
+dataset: store_sales
+column: Purchased Amount in Store
+format: "$#,##0.00"

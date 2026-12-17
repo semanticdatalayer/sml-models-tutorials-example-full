@@ -1,0 +1,40 @@
+unique_name: Return Reasons Bridge
+object_type: dimension
+label: Return Reasons Bridge
+description: Bridge between store sales lines and return reasons. A sold line can be returned more than once for different reasons, making the sale-to-reason relationship many-to-many.
+
+hierarchies:
+  - unique_name: Return Reasons Bridge Hierarchy
+    label: Return Reasons Bridge Hierarchy
+    folder: Return Attributes
+    filter_empty: "yes"
+    levels:
+      - unique_name: Return Line
+
+level_attributes:
+  - unique_name: Return Line
+    label: Return Line
+    description: Returned sale line, keyed by ticket and item.
+    dataset: store_returns
+    key_columns:
+      - sr_ticket_number
+      - sr_item_sk
+    name_column: sr_ticket_number
+    is_unique_key: false
+
+# Many-to-many: the bridge leaf is at ticket + item grain (is_unique_key: false), and the
+# relationship to the target dimension sets m2m: true. Without m2m, the join is treated as
+# 1:1 and measures double-count.
+relationships:
+  - unique_name: ReturnReasonsBridge_ReturnReason
+    from:
+      dataset: store_returns
+      hierarchy: Return Reasons Bridge Hierarchy
+      level: Return Line
+      join_columns:
+        - sr_reason_sk
+    to:
+      dimension: Return Reason
+      level: Return Reason
+    type: embedded
+    m2m: true

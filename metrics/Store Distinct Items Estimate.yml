@@ -1,0 +1,8 @@
+unique_name: Store Distinct Items Estimate
+object_type: metric
+label: Store Distinct Items Estimate
+description: Approximate distinct items sold in stores.
+calculation_method: estimated count distinct
+dataset: store_sales
+column: ss_item_sk
+format: "#,##0"

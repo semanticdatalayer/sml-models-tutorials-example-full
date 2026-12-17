@@ -1,0 +1,30 @@
+unique_name: income_band
+object_type: dataset
+label: income_band
+description: Household income bands. Static reference table.
+connection_id: Connection - TPCDS
+table: income_band
+# immutable: source never changes, so the engine skips change detection. Static tables only.
+immutable: true
+
+columns:
+  - name: ib_income_band_sk
+    data_type: "decimal(38,0)"
+  - name: ib_lower_bound
+    data_type: "decimal(38,0)"
+  - name: ib_upper_bound
+    data_type: "decimal(38,0)"
+  # FK for the second snowflake hop. The middle table must hold the grandparent's key,
+  # the way a fact holds a dimension FK.
+  - name: income_tier_key
+    data_type: string
+    sql: "CASE WHEN ib_upper_bound <= 60000 THEN 'Low' WHEN ib_upper_bound <= 140000 THEN 'Mid' ELSE 'High' END"
+    dialects:
+      - dialect: Snowflake
+        sql: "CASE WHEN \"ib_upper_bound\" <= 60000 THEN 'Low' WHEN \"ib_upper_bound\" <= 140000 THEN 'Mid' ELSE 'High' END"
+  - name: income_band_label
+    data_type: string
+    sql: "'$' || ib_lower_bound || ' - $' || ib_upper_bound"
+    dialects:
+      - dialect: Snowflake
+        sql: "'$' || \"ib_lower_bound\" || ' - $' || \"ib_upper_bound\""

@@ -1,0 +1,8 @@
+unique_name: Web Sales Quantity
+object_type: metric
+label: Web Sales Quantity
+description: Units sold on the web.
+calculation_method: sum
+dataset: web_sales
+column: ws_quantity
+format: "#,##0"

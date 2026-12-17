@@ -1,0 +1,61 @@
+unique_name: Ship Mode
+object_type: dimension
+label: Ship Mode
+description: Shipping modes grouped by service type and carrier. The surrogate leaf is hidden - users browse type and carrier.
+
+hierarchies:
+  - unique_name: Ship Mode Hierarchy
+    label: Ship Mode Hierarchy
+    description: Service type and carrier drill path.
+    folder: Shipping Attributes
+    filter_empty: "yes"
+    # default_member expression is an MDX member ref; & means key, not name.
+    # apply_only_when_in_query: true applies it only to queries that use this hierarchy: a query with
+    # Ship Type shows only EXPRESS unless it filters on other types. Without Ship Type, totals cover all.
+    default_member:
+      expression: "[Ship Mode].[Ship Mode Hierarchy].[Ship Type].&[EXPRESS]"
+      apply_only_when_in_query: true
+    levels:
+      - unique_name: Ship Type
+      - unique_name: Carrier
+      - unique_name: Ship Mode
+        is_hidden: true
+        secondary_attributes:
+          - unique_name: Ship Mode Code
+            label: Ship Mode Code
+            dataset: ship_mode
+            folder: Shipping Attributes
+            key_columns:
+              - sm_code
+            name_column: sm_code
+          - unique_name: Ship Contract
+            label: Ship Contract
+            dataset: ship_mode
+            folder: Shipping Attributes
+            key_columns:
+              - sm_contract
+            name_column: sm_contract
+
+level_attributes:
+  - unique_name: Ship Type
+    label: Ship Type
+    description: Shipping service tier, such as overnight or regular.
+    dataset: ship_mode
+    key_columns:
+      - sm_type
+    name_column: sm_type
+  - unique_name: Carrier
+    label: Carrier
+    dataset: ship_mode
+    key_columns:
+      - sm_type
+      - sm_carrier
+    name_column: sm_carrier
+  - unique_name: Ship Mode
+    label: Ship Mode
+    description: Ship mode leaf.
+    dataset: ship_mode
+    is_unique_key: true
+    key_columns:
+      - sm_ship_mode_sk
+    name_column: sm_ship_mode_id

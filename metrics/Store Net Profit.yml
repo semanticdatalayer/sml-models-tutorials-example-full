@@ -1,0 +1,9 @@
+unique_name: Store Net Profit
+object_type: metric
+label: Store Net Profit
+description: Net profit on store sales.
+calculation_method: sum
+dataset: store_sales
+column: ss_net_profit
+format: "$#,##0.00"
+unrelated_dimensions_handling: error

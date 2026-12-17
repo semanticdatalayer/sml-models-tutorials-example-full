@@ -1,0 +1,9 @@
+unique_name: Store Coupon Amount
+object_type: metric
+label: Store Coupon Amount
+description: Coupon value redeemed on store sales.
+calculation_method: sum
+dataset: store_sales
+column: ss_coupon_amt
+format: "$#,##0.00"
+unrelated_dimensions_handling: empty

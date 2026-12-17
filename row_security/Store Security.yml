@@ -1,0 +1,13 @@
+unique_name: Store Security
+object_type: row_security
+label: Store Security
+description: Restricts store-level fact rows to the stores each group is entitled to see.
+# Fact filter: wired in the model, not a dimension (store_sales_Store_Security in models/Retail Sales.yml).
+# The querying identity needs rows in security_users or every fact query returns NULL.
+dataset: security_users
+filter_key_column: store_sk
+ids_column: group_name
+id_type: group
+scope: fact
+use_filter_key: false
+secure_totals: false

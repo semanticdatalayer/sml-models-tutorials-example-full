@@ -1,0 +1,8 @@
+unique_name: Return Quantity
+object_type: metric
+label: Return Quantity
+description: Units returned to stores.
+calculation_method: sum
+dataset: store_returns
+column: sr_return_quantity
+format: "#,##0"

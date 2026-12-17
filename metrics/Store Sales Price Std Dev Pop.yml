@@ -1,0 +1,7 @@
+unique_name: Store Sales Price Std Dev Pop
+object_type: metric
+label: Store Sales Price Std Dev Pop
+description: Population standard deviation of store unit prices.
+calculation_method: stddev_pop
+dataset: store_sales
+column: ss_sales_price

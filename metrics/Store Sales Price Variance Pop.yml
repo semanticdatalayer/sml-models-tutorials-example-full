@@ -1,0 +1,7 @@
+unique_name: Store Sales Price Variance Pop
+object_type: metric
+label: Store Sales Price Variance Pop
+description: Population variance of store unit prices.
+calculation_method: var_pop
+dataset: store_sales
+column: ss_sales_price

@@ -1,0 +1,115 @@
+unique_name: Customer Address
+object_type: dimension
+label: Customer Address
+description: Customer address geography with country, state, county, and city rollups. Secured by the State Security row filter at the state level.
+
+hierarchies:
+  - unique_name: Address Hierarchy
+    label: Address Hierarchy
+    description: Geographic drill path down to the individual address.
+    folder: Address Attributes
+    filter_empty: "yes"
+    levels:
+      - unique_name: Country
+      - unique_name: State
+        secondary_attributes:
+          - unique_name: State Code
+            label: State Code
+            description: Two-letter state abbreviation.
+            dataset: customer_address
+            folder: Address Attributes
+            key_columns:
+              - Address Country
+              - ca_state
+            name_column: ca_state
+      - unique_name: County
+      - unique_name: City
+      - unique_name: Address
+        secondary_attributes:
+          - unique_name: Zip Code
+            label: Zip Code
+            dataset: customer_address
+            folder: Address Attributes
+            key_columns:
+              - ca_zip
+            name_column: ca_zip
+          - unique_name: Street Name
+            label: Street Name
+            dataset: customer_address
+            folder: Address Attributes
+            key_columns:
+              - ca_street_name
+            name_column: ca_street_name
+          - unique_name: Location Type
+            label: Location Type
+            description: Residence type, such as condo, single family, or apartment.
+            dataset: customer_address
+            folder: Address Attributes
+            key_columns:
+              - ca_location_type
+            name_column: ca_location_type
+          - unique_name: GMT Offset
+            label: GMT Offset
+            dataset: customer_address
+            folder: Address Attributes
+            key_columns:
+              - ca_gmt_offset
+            name_column: ca_gmt_offset
+
+level_attributes:
+  - unique_name: Country
+    label: Country
+    dataset: customer_address
+    key_columns:
+      - Address Country
+    name_column: Address Country
+  - unique_name: State
+    label: State
+    description: State, labeled with the full state name.
+    dataset: customer_address
+    # Compound key (country + state): a geography level carries its ancestors' keys so
+    # same-named members under different parents stay distinct.
+    key_columns:
+      - Address Country
+      - ca_state
+    name_column: Customer State Name
+  - unique_name: County
+    label: County
+    dataset: customer_address
+    key_columns:
+      - Address Country
+      - ca_state
+      - ca_county
+    name_column: ca_county
+  - unique_name: City
+    label: City
+    dataset: customer_address
+    key_columns:
+      - Address Country
+      - ca_state
+      - ca_county
+      - ca_city
+    name_column: ca_city
+  - unique_name: Address
+    label: Address
+    description: Individual address leaf.
+    dataset: customer_address
+    is_unique_key: true
+    key_columns:
+      - ca_address_sk
+    name_column: ca_address_id
+
+# Row security on an attribute: a relationship from the secured level to the row_security object,
+# inside the dimension (a fact filter is wired in the model instead). Whether it fires on
+# measure queries depends on the object's scope; see row_security/State Security.yml.
+relationships:
+  - unique_name: CustomerAddress_StateSecurity
+    from:
+      dataset: customer_address
+      hierarchy: Address Hierarchy
+      level: State
+      join_columns:
+        - ca_state
+    to:
+      row_security: State Security
+    type: embedded

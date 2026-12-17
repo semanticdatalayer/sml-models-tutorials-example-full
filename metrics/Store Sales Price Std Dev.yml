@@ -1,0 +1,7 @@
+unique_name: Store Sales Price Std Dev
+object_type: metric
+label: Store Sales Price Std Dev
+description: Sample standard deviation of store unit prices.
+calculation_method: stddev_samp
+dataset: store_sales
+column: ss_sales_price

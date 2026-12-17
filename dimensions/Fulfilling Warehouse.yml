@@ -1,0 +1,69 @@
+unique_name: Fulfilling Warehouse
+object_type: dimension
+label: Fulfilling Warehouse
+description: Distribution warehouses that hold inventory and fulfill web orders, with a geographic rollup.
+
+hierarchies:
+  - unique_name: Warehouse Hierarchy
+    label: Warehouse Hierarchy
+    description: Geographic drill path down to the warehouse.
+    folder: Warehouse Attributes
+    filter_empty: "yes"
+    levels:
+      - unique_name: Warehouse Country
+      - unique_name: Warehouse State
+      - unique_name: Warehouse City
+      - unique_name: Warehouse
+        secondary_attributes:
+          - unique_name: Warehouse ID
+            label: Warehouse ID
+            description: Business key of the warehouse.
+            dataset: warehouse
+            folder: Warehouse Attributes
+            key_columns:
+              - w_warehouse_id
+            name_column: w_warehouse_id
+        # In-dimension metric: a measure defined on a level, over a column of the dimension's own table.
+        # Do not role_play a dimension that carries one: fact-measure queries sliced by the
+        # role-played copy fail in the planner. Join this dimension un-role-played.
+        metrics:
+          - unique_name: Warehouse Square Feet
+            label: Warehouse Square Feet
+            description: Total square footage of the warehouses in context.
+            folder: Warehouse Attributes
+            format: "#,##0"
+            dataset: warehouse
+            column: w_warehouse_sq_ft
+            calculation_method: sum
+            unrelated_dimensions_handling: empty
+
+level_attributes:
+  - unique_name: Warehouse Country
+    label: Warehouse Country
+    dataset: warehouse
+    key_columns:
+      - w_country
+    name_column: w_country
+  - unique_name: Warehouse State
+    label: Warehouse State
+    dataset: warehouse
+    key_columns:
+      - w_country
+      - w_state
+    name_column: w_warehouse_state_name
+  - unique_name: Warehouse City
+    label: Warehouse City
+    dataset: warehouse
+    key_columns:
+      - w_country
+      - w_state
+      - w_city
+    name_column: w_city
+  - unique_name: Warehouse
+    label: Warehouse
+    description: Warehouse leaf.
+    dataset: warehouse
+    is_unique_key: true
+    key_columns:
+      - w_warehouse_sk
+    name_column: w_warehouse_name

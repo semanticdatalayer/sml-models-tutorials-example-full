@@ -1,0 +1,302 @@
+unique_name: Date Dimension
+object_type: dimension
+label: Date Dimension
+description: Retail calendar with month and week drill paths. One member per day.
+type: time
+
+# Calculation group: members reapply to whatever measure is queried. Template members
+# use engine-supplied MDX; precedence orders the solve when groups combine.
+calculation_groups:
+  - unique_name: Date Time Calculations
+    label: Date Time Calculations
+    description: Standard time-intelligence calculations over the Date Dimension.
+    folder: Date Attributes
+    precedence: 100
+    calculated_members:
+      - unique_name: Current
+        description: The measure's value for the current dimension members in the query.
+        template: Current
+        use_input_metric_format: true
+      - unique_name: Previous Period
+        description: The measure's value for the previous member at the queried level.
+        template: Previous
+        use_input_metric_format: true
+      - unique_name: Year to Date
+        description: Year-to-date aggregation of the queried measure.
+        template: Year to Date
+        use_input_metric_format: true
+      - unique_name: Quarter to Date
+        description: Quarter-to-date aggregation of the queried measure.
+        template: Quarter to Date
+        use_input_metric_format: true
+      - unique_name: Month to Date
+        description: Month-to-date aggregation of the queried measure.
+        template: Month to Date
+        use_input_metric_format: true
+      - unique_name: Last Year
+        description: The measure's value one year prior.
+        template: Last Year
+        use_input_metric_format: true
+      - unique_name: Current vs Last Year Pct
+        description: Change versus one year prior as a percentage of last year.
+        format: percent
+        template: Current vs Last Year Pct
+      - unique_name: 3 Month Moving Average
+        description: Trailing three-month moving average. Works at month level and below.
+        template: Month Moving Average 3 Month
+        use_input_metric_format: true
+      - unique_name: Trailing 5 Period Std Dev
+        description: Standard deviation of the trailing five periods at the queried level.
+        template: Moving Std Dev 5 Period
+        use_input_metric_format: true
+      - unique_name: Absolute Value
+        description: Absolute value of the queried measure. Custom-expression member; dimension-free MDX so it works across role-played date instances.
+        # A custom expression member must be dimension-free ([Measures] only). The Date dimension is
+        # only joined role-played, so a member naming [Date Dimension] would not resolve.
+        expression: "Abs([Measures].CurrentMember)"
+        format: standard
+        is_hidden: false
+
+hierarchies:
+  - unique_name: Date Month Hierarchy
+    label: Date Month Hierarchy
+    description: Calendar rollup by year, quarter, month, and day.
+    folder: Date Attributes
+    # filter_empty: "yes" hides members with no fact rows, "no" keeps them,
+    # "always" also hides them when the hierarchy is queried alone.
+    filter_empty: "yes"
+    levels:
+      - unique_name: Calendar Year
+      - unique_name: Calendar Quarter
+        secondary_attributes:
+          - unique_name: Quarter of Year
+            label: Quarter of Year
+            description: Quarter number within the year (1-4).
+            dataset: date_dim
+            folder: Date Attributes
+            key_columns:
+              - quarter_number
+            name_column: quarter_number
+            sort_column: quarter_number
+            allowed_calcs_for_dma:
+              - Lag
+              - Siblings
+              - Range
+      - unique_name: Calendar Month
+        secondary_attributes:
+          - unique_name: Month of Year
+            label: Month of Year
+            description: Month number within the year (1-12).
+            dataset: date_dim
+            folder: Date Attributes
+            key_columns:
+              - d_moy
+            name_column: d_moy
+            sort_column: d_moy
+            allowed_calcs_for_dma:
+              - Lag
+              - Siblings
+              - Range
+          - unique_name: Month Sequence
+            label: Month Sequence
+            description: Monotonic month sequence number across the whole calendar.
+            dataset: date_dim
+            folder: Date Attributes
+            key_columns:
+              - d_month_seq
+            name_column: d_month_seq
+            sort_column: d_month_seq
+      - unique_name: Calendar Day
+        parallel_periods:
+          - level: Calendar Month
+            key_columns:
+              - year_month
+        secondary_attributes:
+          - unique_name: Day Name
+            label: Day Name
+            description: Name of the day of the week.
+            dataset: date_dim
+            folder: Date Attributes
+            key_columns:
+              - d_day_name
+            name_column: d_day_name
+            sort_column: d_dow
+          - unique_name: Day of Month
+            label: Day of Month
+            dataset: date_dim
+            folder: Date Attributes
+            key_columns:
+              - d_dom
+            name_column: d_dom
+            allowed_calcs_for_dma:
+              - Lag
+              - Siblings
+              - Range
+          - unique_name: Holiday Indicator
+            label: Holiday Indicator
+            description: Y when the day is a holiday.
+            dataset: date_dim
+            folder: Date Attributes
+            key_columns:
+              - d_holiday
+            name_column: d_holiday
+          - unique_name: Weekend Indicator
+            label: Weekend Indicator
+            description: Y when the day falls on a weekend.
+            dataset: date_dim
+            folder: Date Attributes
+            key_columns:
+              - d_weekend
+            name_column: d_weekend
+          - unique_name: Date ID
+            label: Date ID
+            description: Business key of the calendar day.
+            dataset: date_dim
+            folder: Date Attributes
+            key_columns:
+              - d_date_id
+            name_column: d_date_id
+            exclude_from_dim_agg: true
+            exclude_from_fact_agg: true
+  - unique_name: Date Week Hierarchy
+    label: Date Week Hierarchy
+    description: Calendar rollup by year, week, and day.
+    folder: Date Attributes
+    filter_empty: "always"
+    levels:
+      - unique_name: Calendar Year Week
+      - unique_name: Calendar Week
+      - unique_name: Calendar Day Week
+        secondary_attributes:
+          - unique_name: Day Name Week
+            label: Day Name (Week)
+            dataset: date_dim
+            folder: Date Attributes
+            key_columns:
+              - d_day_name
+            name_column: d_day_name
+
+level_attributes:
+  # Every level of a type: time dimension needs time_unit.
+  - unique_name: Calendar Year
+    label: Calendar Year
+    description: Calendar year.
+    dataset: date_dim
+    key_columns:
+      - d_year
+    name_column: d_year
+    time_unit: year
+    allowed_calcs_for_dma:
+      - Lag
+      - ParallelPeriod
+      - Ancestor
+      - Descendants
+      - Siblings
+      - PeriodsToDate
+      - Range
+  - unique_name: Calendar Quarter
+    label: Calendar Quarter
+    description: Calendar quarter, keyed by the first day of the quarter.
+    dataset: date_dim
+    key_columns:
+      - year_quarter
+    name_column: year_quarter
+    sort_column: year_quarter
+    time_unit: quarter
+    allowed_calcs_for_dma:
+      - Lag
+      - ParallelPeriod
+      - Ancestor
+      - Descendants
+      - Siblings
+      - PeriodsToDate
+      - Range
+  - unique_name: Calendar Month
+    label: Calendar Month
+    description: Calendar month, keyed by the first day of the month.
+    dataset: date_dim
+    key_columns:
+      - year_month
+    name_column: Month Name
+    sort_column: year_month
+    time_unit: month
+    allowed_calcs_for_dma:
+      - Lag
+      - ParallelPeriod
+      - Ancestor
+      - Descendants
+      - Siblings
+      - PeriodsToDate
+      - Range
+  # unique_name vs label: this level's unique_name is "Calendar Day", its label "Date". Under
+  # role_play: "Sold {0}" the query name is built from the unique_name: [Sold Calendar Day].
+  # [Sold Date] does not exist; validate accepts it and deploy fails ("Level [...].[Sold Date] not found").
+  # The same holds for the dimension and the hierarchy. Copy unique_names from the YAML, never labels.
+  - unique_name: Calendar Day
+    label: Date
+    description: Calendar day. Leaf of the month drill path.
+    dataset: date_dim
+    is_unique_key: true
+    key_columns:
+      - d_date_sk
+    name_column: d_date
+    time_unit: day
+    allowed_calcs_for_dma:
+      - Lag
+      - ParallelPeriod
+      - Ancestor
+      - Descendants
+      - Siblings
+      - PeriodsToDate
+      - Range
+  - unique_name: Calendar Year Week
+    label: Calendar Year (Week)
+    description: Year of the week's first day, for the week drill path.
+    dataset: date_dim
+    key_columns:
+      - week_year
+    name_column: week_year
+    time_unit: year
+    allowed_calcs_for_dma:
+      - Lag
+      - ParallelPeriod
+      - Ancestor
+      - Descendants
+      - Siblings
+      - PeriodsToDate
+      - Range
+  - unique_name: Calendar Week
+    label: Calendar Week
+    description: Calendar week (Sunday to Saturday), labeled by the date the week starts.
+    dataset: date_dim
+    key_columns:
+      - year_week
+    name_column: year_week
+    time_unit: week
+    allowed_calcs_for_dma:
+      - Lag
+      - ParallelPeriod
+      - Ancestor
+      - Descendants
+      - Siblings
+      - PeriodsToDate
+      - Range
+  # Two hierarchies (month, week) end in different day levels over the same d_date_sk.
+  # The model wires the date FK to both leaves.
+  - unique_name: Calendar Day Week
+    label: Date (Week)
+    description: Calendar day. Leaf of the week drill path.
+    dataset: date_dim
+    is_unique_key: true
+    key_columns:
+      - d_date_sk
+    name_column: d_date
+    time_unit: day
+    allowed_calcs_for_dma:
+      - Lag
+      - ParallelPeriod
+      - Ancestor
+      - Descendants
+      - Siblings
+      - PeriodsToDate
+      - Range

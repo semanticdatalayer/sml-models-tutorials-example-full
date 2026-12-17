@@ -1,0 +1,9 @@
+unique_name: Return Amount
+object_type: metric
+label: Return Amount
+description: Merchandise value returned to stores.
+calculation_method: sum
+dataset: store_returns
+column: sr_return_amt
+format: "$#,##0.00"
+unrelated_dimensions_handling: empty

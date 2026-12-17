@@ -1,0 +1,10 @@
+unique_name: Web Ship Cost Dedup
+object_type: metric
+label: Web Ship Cost Dedup
+description: Shipping cost summed over distinct charge values to avoid double counting repeated order-level charges.
+# sum distinct dedupes a per-order charge that repeats on every line of the order.
+calculation_method: sum distinct
+dataset: web_sales
+column: ws_ext_ship_cost
+format: "$#,##0.00"
+unrelated_dimensions_handling: empty

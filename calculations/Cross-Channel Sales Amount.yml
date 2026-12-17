@@ -1,0 +1,7 @@
+unique_name: Cross-Channel Sales Amount
+object_type: metric_calc
+label: Cross-Channel Sales Amount
+description: Combined store and web sales amount across channels.
+# Needs both facts, so it resolves only in the Retail Composite.
+expression: "[Measures].[Store Sales Amount]+[Measures].[Web Sales Amount]"
+format: "$#,##0.00"

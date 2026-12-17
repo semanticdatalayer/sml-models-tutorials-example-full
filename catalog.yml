@@ -1,0 +1,19 @@
+unique_name: sml_example_full
+object_type: catalog
+label: SML Example (Full)
+description: Reference TPC-DS retail catalog covering the SML feature surface. Retail Sales (store sales, returns, inventory), Web Performance (web sales), a hidden Inventory Snapshot, and the Retail Composite over store and web.
+version: 1.8
+aggressive_agg_promotion: false
+build_speculative_aggs: false
+# hidden_models: the model deploys but clients cannot see or query it (SQL reports that the table
+# does not exist). Use it for a model kept for later or for reuse.
+# Each entry must equal a model unique_name exactly.
+hidden_models:
+  - Inventory Snapshot
+dataset_properties:
+  reason:
+    allow_aggregates: false
+  income_band:
+    allow_local_aggs: false
+    allow_peer_aggs: false
+    allow_preferred_aggs: false

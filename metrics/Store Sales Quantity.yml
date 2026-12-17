@@ -1,0 +1,9 @@
+unique_name: Store Sales Quantity
+object_type: metric
+label: Store Sales Quantity
+description: Units sold in stores.
+calculation_method: sum
+dataset: store_sales
+column: ss_quantity
+format: "#,##0"
+unrelated_dimensions_handling: repeat

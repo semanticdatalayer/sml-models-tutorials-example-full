@@ -1,0 +1,31 @@
+unique_name: Return Reason
+object_type: dimension
+label: Return Reason
+description: Reasons merchandise is returned.
+
+hierarchies:
+  - unique_name: Return Reason Hierarchy
+    label: Return Reason Hierarchy
+    folder: Return Attributes
+    filter_empty: "yes"
+    levels:
+      - unique_name: Return Reason
+        secondary_attributes:
+          - unique_name: Reason ID
+            label: Reason ID
+            description: Business key of the return reason.
+            dataset: reason
+            folder: Return Attributes
+            key_columns:
+              - r_reason_id
+            name_column: r_reason_id
+
+level_attributes:
+  - unique_name: Return Reason
+    label: Return Reason
+    description: Return reason leaf.
+    dataset: reason
+    is_unique_key: true
+    key_columns:
+      - r_reason_sk
+    name_column: r_reason_desc

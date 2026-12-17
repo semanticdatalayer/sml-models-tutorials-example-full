@@ -1,0 +1,121 @@
+unique_name: Customer Dimension
+object_type: dimension
+label: Customer Dimension
+description: Retail customers. One member per customer, labeled by full name, with embedded relationships to the customer's current address and current household demographics.
+
+hierarchies:
+  - unique_name: Customer Hierarchy
+    label: Customer Hierarchy
+    description: Flat customer list.
+    folder: Customer Attributes
+    filter_empty: "no"
+    levels:
+      - unique_name: Customer
+        secondary_attributes:
+          - unique_name: Customer ID
+            label: Customer ID
+            description: Durable business key of the customer.
+            dataset: customer
+            folder: Customer Attributes
+            key_columns:
+              - c_customer_id
+            name_column: c_customer_id
+            exclude_from_dim_agg: true
+            exclude_from_fact_agg: true
+          - unique_name: First Name
+            label: First Name
+            dataset: customer
+            folder: Customer PII
+            key_columns:
+              - c_first_name
+            name_column: c_first_name
+            is_excel_pivot_table_property: false
+          - unique_name: Last Name
+            label: Last Name
+            dataset: customer
+            folder: Customer PII
+            key_columns:
+              - c_last_name
+            name_column: c_last_name
+            is_excel_pivot_table_property: false
+          - unique_name: Email Address
+            label: Email Address
+            dataset: customer
+            folder: Customer PII
+            key_columns:
+              - c_email_address
+            name_column: c_email_address
+            is_excel_pivot_table_property: false
+            is_user_defined_property: false
+          - unique_name: Salutation
+            label: Salutation
+            dataset: customer
+            folder: Customer Attributes
+            key_columns:
+              - c_salutation
+            name_column: c_salutation
+          - unique_name: Birth Country
+            label: Birth Country
+            description: Country the customer was born in.
+            dataset: customer
+            folder: Customer Attributes
+            key_columns:
+              - c_birth_country
+            name_column: c_birth_country
+          - unique_name: Birth Year
+            label: Birth Year
+            dataset: customer
+            folder: Customer Attributes
+            key_columns:
+              - c_birth_year
+            name_column: c_birth_year
+          - unique_name: Preferred Customer Flag
+            label: Preferred Customer Flag
+            description: True for customers enrolled in the preferred program.
+            dataset: customer
+            folder: Customer Attributes
+            key_columns:
+              - Customer Preferred Flag
+            name_column: Customer Preferred Flag
+            contains_unique_names: false
+
+level_attributes:
+  - unique_name: Customer
+    label: Customer
+    description: Customer leaf, labeled by full name.
+    dataset: customer
+    is_unique_key: true
+    key_columns:
+      - c_customer_sk
+    name_column: customer_full_name
+    sort_column: c_last_name
+    # Fact rows with a missing or 0 key roll up to this member instead of being dropped.
+    custom_empty_member:
+      key:
+        - "0"
+      name: Unknown Customer
+      sort_name: zzz Unknown Customer
+
+relationships:
+  - unique_name: Customer_CustomerAddress_Current
+    from:
+      dataset: customer
+      hierarchy: Customer Hierarchy
+      level: Customer
+      join_columns:
+        - c_current_addr_sk
+    to:
+      dimension: Customer Address
+      level: Address
+    type: embedded
+  - unique_name: Customer_HouseholdDemographics_Current
+    from:
+      dataset: customer
+      hierarchy: Customer Hierarchy
+      level: Customer
+      join_columns:
+        - c_current_hdemo_sk
+    to:
+      dimension: Household Demographics
+      level: Household
+    type: embedded

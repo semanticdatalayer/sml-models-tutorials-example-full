@@ -1,0 +1,23 @@
+unique_name: Net Profit Tier
+object_type: dimension
+label: Net Profit Tier
+description: Store sales banded by net profit per line.
+is_degenerate: true
+
+hierarchies:
+  - unique_name: Net Profit Tier Hierarchy
+    label: Net Profit Tier Hierarchy
+    folder: Store Sale Bands
+    filter_empty: "yes"
+    levels:
+      - unique_name: Net Profit Tier
+
+level_attributes:
+  - unique_name: Net Profit Tier
+    label: Net Profit Tier
+    description: Net profit band of the sale line.
+    dataset: store_sales
+    key_columns:
+      - ss_net_profit_tier
+    name_column: ss_net_profit_tier
+    sort_column: ss_net_profit_tier sort

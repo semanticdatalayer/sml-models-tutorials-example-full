@@ -1,0 +1,8 @@
+unique_name: Refunded Cash
+object_type: metric
+label: Refunded Cash
+description: Cash refunded on store returns.
+calculation_method: sum
+dataset: store_returns
+column: sr_refunded_cash
+format: "$#,##0.00"

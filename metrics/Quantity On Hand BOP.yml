@@ -1,0 +1,17 @@
+unique_name: Quantity On Hand BOP
+object_type: metric
+label: Quantity On Hand BOP
+description: Beginning-of-period on-hand inventory (first date with data in the selected period).
+calculation_method: sum
+dataset: inventory
+column: inv_quantity_on_hand
+# Semi-additive: sums across every dimension except the trigger hierarchy, where it collapses
+# to one member chosen by position. List every relationship that reaches a trigger hierarchy
+# (here both date leaves). The query must include a level of that hierarchy, or the engine
+# falls back to plain SUM and first/last is silently lost.
+semi_additive:
+  position: first
+  relationships:
+    - inventory_Date_Dimension_Inventory
+    - inventory_Date_Dimension_Inventory_1
+format: "#,##0"

@@ -1,0 +1,75 @@
+unique_name: Customer Demographics
+object_type: dimension
+label: Customer Demographics
+description: Customer demographic profile combinations - gender, marital status, education, and dependents. Two hierarchies share the same demographic leaf.
+
+hierarchies:
+  - unique_name: Gender Hierarchy
+    label: Gender Hierarchy
+    description: Demographics grouped by gender.
+    folder: Demographic Attributes
+    filter_empty: "yes"
+    levels:
+      - unique_name: Gender
+      - unique_name: Customer Demographics
+        secondary_attributes:
+          - unique_name: Education Status
+            label: Education Status
+            dataset: customer_demographics
+            folder: Demographic Attributes
+            key_columns:
+              - cd_education_status
+            name_column: cd_education_status
+          - unique_name: Credit Rating
+            label: Credit Rating
+            dataset: customer_demographics
+            folder: Demographic Attributes
+            key_columns:
+              - cd_credit_rating
+            name_column: cd_credit_rating
+          - unique_name: Purchase Estimate
+            label: Purchase Estimate
+            description: Estimated annual purchase band.
+            dataset: customer_demographics
+            folder: Demographic Attributes
+            key_columns:
+              - cd_purchase_estimate
+            name_column: cd_purchase_estimate
+          - unique_name: Dependent Count
+            label: Dependent Count
+            dataset: customer_demographics
+            folder: Demographic Attributes
+            key_columns:
+              - cd_dep_count
+            name_column: cd_dep_count
+  # Two hierarchies can end at the same shared leaf level_attribute.
+  - unique_name: Marital Status Hierarchy
+    label: Marital Status Hierarchy
+    description: Demographics grouped by marital status.
+    folder: Demographic Attributes
+    filter_empty: "yes"
+    levels:
+      - unique_name: Marital Status
+      - unique_name: Customer Demographics
+
+level_attributes:
+  - unique_name: Gender
+    label: Gender
+    dataset: customer_demographics
+    key_columns:
+      - cd_gender
+    name_column: cd_gender
+  - unique_name: Marital Status
+    label: Marital Status
+    dataset: customer_demographics
+    key_columns:
+      - cd_marital_status
+    name_column: cd_marital_status
+  - unique_name: Customer Demographics
+    label: Demographic Profile
+    description: Demographic profile leaf.
+    dataset: customer_demographics
+    is_unique_key: true
+    key_columns:
+      - cd_demo_sk
+    name_column: cd_demo_sk

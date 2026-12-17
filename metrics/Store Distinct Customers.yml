@@ -1,0 +1,8 @@
+unique_name: Store Distinct Customers
+object_type: metric
+label: Store Distinct Customers
+description: Distinct customers purchasing in stores.
+calculation_method: count distinct
+dataset: store_sales
+column: ss_customer_sk
+format: "#,##0"

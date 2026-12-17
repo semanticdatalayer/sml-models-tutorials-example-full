@@ -1,0 +1,145 @@
+unique_name: Store Dimension
+object_type: dimension
+label: Store Dimension
+description: Physical retail stores. Type-2 slowly changing dimension - one member per store version, with Store ID as the durable key. Organizational and geographic hierarchies share the store leaf.
+
+hierarchies:
+  - unique_name: Store Org Hierarchy
+    label: Store Org Hierarchy
+    description: Company, division, and store organizational rollup.
+    folder: Store Attributes
+    filter_empty: "yes"
+    levels:
+      - unique_name: Company
+      - unique_name: Division
+      - unique_name: Store
+        secondary_attributes:
+          - unique_name: Store ID
+            label: Store ID
+            description: Durable business key of the store. Stable across SCD2 versions.
+            dataset: store
+            folder: Store Attributes
+            key_columns:
+              - s_store_id
+            name_column: s_store_id
+          - unique_name: Store Record Start Date
+            label: Store Record Start Date
+            description: First day this SCD2 store version was effective.
+            dataset: store
+            folder: Store SCD Attributes
+            key_columns:
+              - s_rec_start_date
+            name_column: s_rec_start_date
+          - unique_name: Store Record End Date
+            label: Store Record End Date
+            description: Last day this SCD2 store version was effective. Empty for the current version.
+            dataset: store
+            folder: Store SCD Attributes
+            key_columns:
+              - s_rec_end_date
+            name_column: s_rec_end_date
+          - unique_name: Store Manager
+            label: Store Manager
+            dataset: store
+            folder: Store Attributes
+            key_columns:
+              - s_manager
+            name_column: s_manager
+          - unique_name: Floor Space
+            label: Floor Space
+            description: Store floor space in square feet.
+            dataset: store
+            folder: Store Attributes
+            key_columns:
+              - s_floor_space
+            name_column: s_floor_space
+          - unique_name: Store Hours
+            label: Store Hours
+            dataset: store
+            folder: Store Attributes
+            key_columns:
+              - s_hours
+            name_column: s_hours
+          - unique_name: Number of Employees
+            label: Number of Employees
+            dataset: store
+            folder: Store Attributes
+            key_columns:
+              - s_number_employees
+            name_column: s_number_employees
+          - unique_name: Market Description
+            label: Market Description
+            dataset: store
+            folder: Store Attributes
+            key_columns:
+              - s_market_desc
+            name_column: s_market_desc
+  - unique_name: Store Geography Hierarchy
+    label: Store Geography Hierarchy
+    description: Geographic rollup of stores.
+    folder: Store Attributes
+    filter_empty: "yes"
+    levels:
+      - unique_name: Store Country
+      - unique_name: Store State
+      - unique_name: Store County
+      - unique_name: Store City
+      - unique_name: Store
+
+level_attributes:
+  - unique_name: Company
+    label: Company
+    dataset: store
+    key_columns:
+      - s_company_id
+    name_column: s_company_name
+  - unique_name: Division
+    label: Division
+    dataset: store
+    key_columns:
+      - s_company_id
+      - s_division_id
+    name_column: s_division_name
+  - unique_name: Store
+    label: Store
+    description: Store version leaf. One member per SCD2 store version.
+    dataset: store
+    is_unique_key: true
+    key_columns:
+      - s_store_sk
+    name_column: s_store_name
+    custom_empty_member:
+      key:
+        - "0"
+      name: Unknown Store
+      sort_name: zzz Unknown Store
+  - unique_name: Store Country
+    label: Store Country
+    dataset: store
+    key_columns:
+      - s_country
+    name_column: s_country
+  - unique_name: Store State
+    label: Store State
+    dataset: store
+    key_columns:
+      - s_country
+      - s_state
+    name_column: Store State Name
+  - unique_name: Store County
+    label: Store County
+    dataset: store
+    key_columns:
+      - s_country
+      - s_state
+      - s_county
+    name_column: s_county
+  - unique_name: Store City
+    label: Store City
+    dataset: store
+    key_columns:
+      - s_country
+      - s_state
+      - s_county
+      - s_city
+    name_column: s_city

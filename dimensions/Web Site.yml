@@ -1,0 +1,68 @@
+unique_name: Web Site
+object_type: dimension
+label: Web Site
+description: Retail web sites. Type-2 slowly changing dimension - one member per site version, with Site ID as the durable key.
+
+hierarchies:
+  - unique_name: Web Site Hierarchy
+    label: Web Site Hierarchy
+    folder: Web Site Attributes
+    filter_empty: "yes"
+    levels:
+      - unique_name: Web Site
+        secondary_attributes:
+          - unique_name: Site ID
+            label: Site ID
+            description: Durable business key of the web site. Stable across SCD2 versions.
+            dataset: web_site
+            folder: Web Site Attributes
+            key_columns:
+              - web_site_id
+            name_column: web_site_id
+          - unique_name: Site Class
+            label: Site Class
+            dataset: web_site
+            folder: Web Site Attributes
+            key_columns:
+              - web_class
+            name_column: web_class
+          - unique_name: Site Manager
+            label: Site Manager
+            dataset: web_site
+            folder: Web Site Attributes
+            key_columns:
+              - web_manager
+            name_column: web_manager
+          - unique_name: Market Class
+            label: Market Class
+            dataset: web_site
+            folder: Web Site Attributes
+            key_columns:
+              - web_mkt_class
+            name_column: web_mkt_class
+          - unique_name: Site Record Start Date
+            label: Site Record Start Date
+            description: First day this SCD2 site version was effective.
+            dataset: web_site
+            folder: Web Site SCD Attributes
+            key_columns:
+              - web_rec_start_date
+            name_column: web_rec_start_date
+          - unique_name: Site Record End Date
+            label: Site Record End Date
+            description: Last day this SCD2 site version was effective. Empty for the current version.
+            dataset: web_site
+            folder: Web Site SCD Attributes
+            key_columns:
+              - web_rec_end_date
+            name_column: web_rec_end_date
+
+level_attributes:
+  - unique_name: Web Site
+    label: Web Site
+    description: Web site version leaf.
+    dataset: web_site
+    is_unique_key: true
+    key_columns:
+      - web_site_sk
+    name_column: web_name

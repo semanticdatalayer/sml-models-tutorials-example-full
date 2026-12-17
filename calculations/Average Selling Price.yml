@@ -1,0 +1,6 @@
+unique_name: Average Selling Price
+object_type: metric_calc
+label: Average Selling Price
+description: Store sales amount divided by units sold.
+expression: "[Measures].[Store Sales Amount]/[Measures].[Store Sales Quantity]"
+format: "$#,##0.00"

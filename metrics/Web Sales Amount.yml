@@ -1,0 +1,9 @@
+unique_name: Web Sales Amount
+object_type: metric
+label: Web Sales Amount
+description: Extended sales amount for the web channel.
+calculation_method: sum
+dataset: web_sales
+column: ws_ext_sales_price
+format: "$#,##0.00"
+unrelated_dimensions_handling: repeat

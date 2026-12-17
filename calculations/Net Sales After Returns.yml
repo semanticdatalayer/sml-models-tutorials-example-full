@@ -1,0 +1,6 @@
+unique_name: Net Sales After Returns
+object_type: metric_calc
+label: Net Sales After Returns
+description: Store sales amount net of returned merchandise value.
+expression: "[Measures].[Store Sales Amount]-[Measures].[Return Amount]"
+format: "$#,##0.00"

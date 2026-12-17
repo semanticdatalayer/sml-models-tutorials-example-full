@@ -1,0 +1,80 @@
+unique_name: Promotions
+object_type: dimension
+label: Promotions
+description: Marketing promotions with channel flags. Sales without a promotion roll up under the No Promotion member.
+
+hierarchies:
+  - unique_name: Promotions Hierarchy
+    label: Promotions Hierarchy
+    description: Flat promotion list.
+    folder: Promotion Attributes
+    filter_empty: "no"
+    levels:
+      - unique_name: Promotion
+        secondary_attributes:
+          - unique_name: Promotion ID
+            label: Promotion ID
+            description: Business key of the promotion.
+            dataset: promotion
+            folder: Promotion Attributes
+            key_columns:
+              - p_promo_id
+            name_column: p_promo_id
+          - unique_name: Promotion Purpose
+            label: Promotion Purpose
+            dataset: promotion
+            folder: Promotion Attributes
+            key_columns:
+              - p_purpose
+            name_column: p_purpose
+          - unique_name: Discount Active
+            label: Discount Active
+            description: Y when the promotion carries an active discount.
+            dataset: promotion
+            folder: Promotion Attributes
+            key_columns:
+              - p_discount_active
+            name_column: p_discount_active
+          - unique_name: Email Channel
+            label: Email Channel
+            dataset: promotion
+            folder: Promotion Channels
+            key_columns:
+              - p_channel_email
+            name_column: p_channel_email
+          - unique_name: TV Channel
+            label: TV Channel
+            dataset: promotion
+            folder: Promotion Channels
+            key_columns:
+              - p_channel_tv
+            name_column: p_channel_tv
+          - unique_name: Catalog Channel
+            label: Catalog Channel
+            dataset: promotion
+            folder: Promotion Channels
+            key_columns:
+              - p_channel_catalog
+            name_column: p_channel_catalog
+          - unique_name: Direct Mail Channel
+            label: Direct Mail Channel
+            dataset: promotion
+            folder: Promotion Channels
+            key_columns:
+              - p_channel_dmail
+            name_column: p_channel_dmail
+
+level_attributes:
+  - unique_name: Promotion
+    label: Promotion
+    description: Promotion leaf.
+    dataset: promotion
+    is_unique_key: true
+    key_columns:
+      - p_promo_sk
+    name_column: p_promo_name
+    custom_empty_member:
+      key:
+        - "0"
+      name: No Promotion
+      sort_name: zzz No Promotion

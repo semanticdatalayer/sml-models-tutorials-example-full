@@ -1,0 +1,16 @@
+unique_name: Store Sales Amount First Ticket
+object_type: metric
+label: Store Sales Amount First Ticket
+description: Sales amount of the first ticket, semi-additive over the shared ticket degenerate dimension.
+calculation_method: sum
+dataset: store_sales
+column: ss_ext_sales_price
+# Semi-additive over a degenerate dimension: the trigger is declared inline (name + level)
+# instead of through relationships. The query must include the trigger level (Ticket Number),
+# or the engine silently falls back to plain SUM.
+semi_additive:
+  position: first
+  degenerate_dimensions:
+    - name: Sales Ticket
+      level: Ticket Number
+format: "$#,##0.00"

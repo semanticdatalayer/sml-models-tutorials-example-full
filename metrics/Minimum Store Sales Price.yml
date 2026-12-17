@@ -1,0 +1,8 @@
+unique_name: Minimum Store Sales Price
+object_type: metric
+label: Minimum Store Sales Price
+description: Lowest unit selling price in stores.
+calculation_method: minimum
+dataset: store_sales
+column: ss_sales_price
+format: "$#,##0.00"

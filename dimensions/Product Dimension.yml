@@ -1,0 +1,148 @@
+unique_name: Product
+object_type: dimension
+label: Product
+description: Product catalog from the item table. Type-2 slowly changing dimension - one member per item version, with Item ID as the durable business key and record start/end dates exposing version validity.
+
+hierarchies:
+  - unique_name: Product Hierarchy
+    label: Product Hierarchy
+    description: Category, class, and product drill path.
+    folder: Product Attributes
+    filter_empty: "yes"
+    levels:
+      - unique_name: Product Category
+      - unique_name: Product Class
+      - unique_name: Product
+        secondary_attributes:
+          - unique_name: Item ID
+            label: Item ID
+            description: Durable business key of the product. Stable across SCD2 versions.
+            dataset: item
+            folder: Product Attributes
+            key_columns:
+              - i_item_id
+            name_column: i_item_id
+            exclude_from_dim_agg: true
+            exclude_from_fact_agg: true
+          - unique_name: Record Start Date
+            label: Record Start Date
+            description: First day this SCD2 item version was effective.
+            dataset: item
+            folder: Product SCD Attributes
+            key_columns:
+              - i_rec_start_date
+            name_column: i_rec_start_date
+          - unique_name: Record End Date
+            label: Record End Date
+            description: Last day this SCD2 item version was effective. Empty for the current version.
+            dataset: item
+            folder: Product SCD Attributes
+            key_columns:
+              - i_rec_end_date
+            name_column: i_rec_end_date
+          - unique_name: Brand
+            label: Brand
+            description: Product brand, keyed by brand id and labeled by brand name.
+            dataset: item
+            folder: Product Attributes
+            key_columns:
+              - i_brand_id
+            name_column: i_brand
+            sort_column: i_brand
+            contains_unique_names: false
+          - unique_name: Color
+            label: Color
+            description: Product color.
+            dataset: item
+            folder: Product Attributes
+            key_columns:
+              - i_color
+            name_column: i_color
+          - unique_name: Size
+            label: Size
+            description: Product size.
+            dataset: item
+            folder: Product Attributes
+            key_columns:
+              - i_size
+            name_column: i_size
+          - unique_name: Manufacturer
+            label: Manufacturer
+            description: Product manufacturer.
+            dataset: item
+            folder: Product Attributes
+            key_columns:
+              - i_manufact_id
+            name_column: i_manufact
+          - unique_name: Container
+            label: Container
+            dataset: item
+            folder: Product Attributes
+            key_columns:
+              - i_container
+            name_column: i_container
+          - unique_name: Units
+            label: Units
+            dataset: item
+            folder: Product Attributes
+            key_columns:
+              - i_units
+            name_column: i_units
+        # Alias: the same leaf shown with another name_column / sort_column. It resolves to a name only at
+        # leaf grain; above the leaf it collapses to its custom_empty_member.
+        aliases:
+          - unique_name: Product by Item ID
+            label: Product (by Item ID)
+            description: Product name alias sorted by the durable item id.
+            folder: Product Attributes
+            dataset: item
+            name_column: i_product_name
+            sort_column: i_item_id
+            custom_empty_member:
+              key:
+                - "0"
+              name: Unknown Product
+              sort_name: zzz Unknown Product
+        metrics:
+          - unique_name: Current List Price
+            label: Current List Price
+            description: Highest current catalog price of the products in context.
+            folder: Product Attributes
+            format: "$#,##0.00"
+            dataset: item
+            column: i_current_price
+            calculation_method: maximum
+            unrelated_dimensions_handling: empty
+
+# SCD2 is modeled as data, not a feature: the leaf keys on the surrogate (one member per version),
+# the durable id and record start/end dates are plain secondary attributes. Facts join on the
+# surrogate by equality; the engine never uses the dates as an as-of range.
+level_attributes:
+  - unique_name: Product Category
+    label: Product Category
+    description: Top merchandising grouping of products.
+    dataset: item
+    key_columns:
+      - i_category
+    name_column: i_category
+  - unique_name: Product Class
+    label: Product Class
+    description: Merchandising class within a category.
+    dataset: item
+    key_columns:
+      - i_category
+      - i_class
+    name_column: i_class
+  - unique_name: Product
+    label: Product
+    description: Product version leaf. One member per SCD2 item version.
+    dataset: item
+    is_unique_key: true
+    key_columns:
+      - i_item_sk
+    name_column: i_product_name
+    custom_empty_member:
+      key:
+        - "0"
+      name: Unknown Product
+      sort_name: zzz Unknown Product

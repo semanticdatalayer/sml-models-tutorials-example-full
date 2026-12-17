@@ -1,0 +1,44 @@
+unique_name: security_users
+object_type: dataset
+label: security_users
+description: User- and group-to-region entitlement mapping used by the row security objects. Query dataset built from inline literals.
+# Row security applies immediately. The querying engine login and the "everyone" group
+# must have rows here, or every secured fact query returns NULL. example_user is a placeholder:
+# replace it with a real engine login (both sql: and the Snowflake dialects: copy) before deploying.
+connection_id: Connection - TPCDS
+sql: "SELECT 'admin' AS username, 'admins' AS group_name, 'CA' AS state, 1 AS store_sk
+  UNION ALL SELECT 'admin', 'admins', 'GA', 4
+  UNION ALL SELECT 'regional_mgr', 'managers', 'NC', 7
+  UNION ALL SELECT 'example_user', 'admins', 'CA', 1
+  UNION ALL SELECT 'example_user', 'admins', 'TN', 2
+  UNION ALL SELECT 'example_user', 'admins', 'GA', 4
+  UNION ALL SELECT 'example_user', 'admins', 'NC', 7
+  UNION ALL SELECT 'all_users', 'everyone', 'CA', 1
+  UNION ALL SELECT 'all_users', 'everyone', 'TN', 2
+  UNION ALL SELECT 'all_users', 'everyone', 'GA', 4
+  UNION ALL SELECT 'all_users', 'everyone', 'NC', 7"
+# The Snowflake override double-quotes the column aliases to match deployed identifiers.
+dialects:
+  - dialect: Snowflake
+    sql: |-
+      SELECT 'admin' AS "username", 'admins' AS "group_name", 'CA' AS "state", 1 AS "store_sk"
+      UNION ALL SELECT 'admin', 'admins', 'GA', 4
+      UNION ALL SELECT 'regional_mgr', 'managers', 'NC', 7
+      UNION ALL SELECT 'example_user', 'admins', 'CA', 1
+      UNION ALL SELECT 'example_user', 'admins', 'TN', 2
+      UNION ALL SELECT 'example_user', 'admins', 'GA', 4
+      UNION ALL SELECT 'example_user', 'admins', 'NC', 7
+      UNION ALL SELECT 'all_users', 'everyone', 'CA', 1
+      UNION ALL SELECT 'all_users', 'everyone', 'TN', 2
+      UNION ALL SELECT 'all_users', 'everyone', 'GA', 4
+      UNION ALL SELECT 'all_users', 'everyone', 'NC', 7
+
+columns:
+  - name: username
+    data_type: string
+  - name: group_name
+    data_type: string
+  - name: state
+    data_type: string
+  - name: store_sk
+    data_type: int

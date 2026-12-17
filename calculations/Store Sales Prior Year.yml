@@ -1,0 +1,9 @@
+unique_name: Store Sales Prior Year
+object_type: metric_calc
+label: Store Sales Prior Year
+description: Store sales amount for the same period one year earlier, along the month drill path. Prior year, last year, LY, year-ago comparison basis for year-over-year growth.
+# ParallelPeriod takes a level ([Dim].[Hierarchy].[Level]), a lag, and the member to shift.
+# CurrentMember comes from the hierarchy, not the level.
+expression: "(ParallelPeriod([Sold Date Dimension].[Sold Date Month Hierarchy].[Sold Calendar Year], 1, [Sold Date Dimension].[Sold Date Month Hierarchy].CurrentMember), [Measures].[Store Sales Amount])"
+format: "$#,##0.00"
+mdx_aggregation_function: SUM

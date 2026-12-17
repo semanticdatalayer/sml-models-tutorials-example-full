@@ -1,0 +1,26 @@
+unique_name: Retail Composite
+object_type: composite_model
+label: Retail Composite
+description: Composite model combining the Retail Sales and Web Performance models over their shared Date, Product, Customer, and Promotions dimensions for cross-channel analysis.
+
+models:
+  - Retail Sales
+  - Web Performance
+
+metrics:
+  - unique_name: Cross-Channel Sales Amount
+    folder: Cross Channel
+
+# A composite aggregate may only use dimensions that are un-role-played in the member models
+# (Product here). A role-played one such as the Sold date will not resolve.
+# Tested 2026-12: State Security (scope: all, wired in Customer Address) keeps this aggregate unused;
+# without it, web-side queries read it. Design Center writes row_security into a composite aggregate,
+# but sml-cli validate rejects it, so this one is syntax coverage while State Security is on.
+aggregates:
+  - unique_name: agg_cross_channel_category
+    label: Cross Channel Sales by Product Category
+    metrics:
+      - Cross-Channel Sales Amount
+    attributes:
+      - name: Product Category
+        dimension: Product

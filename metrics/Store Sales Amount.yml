@@ -1,0 +1,12 @@
+unique_name: Store Sales Amount
+object_type: metric
+label: Store Sales Amount
+description: Extended sales amount for the store channel.
+calculation_method: sum
+dataset: store_sales
+column: ss_ext_sales_price
+format: "$#,##0.00"
+# unrelated_dimensions_handling, for a dimension not related to the fact: empty (blank), error
+# (raise), or repeat the total. Avoid repeat on a ratio input: Return Rate Pct by a date would then
+# divide one fact's total by the other's per-period value.
+unrelated_dimensions_handling: empty

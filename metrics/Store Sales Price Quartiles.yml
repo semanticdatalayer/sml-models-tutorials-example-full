@@ -1,0 +1,10 @@
+unique_name: Store Sales Price Quartiles
+object_type: metric
+label: Store Sales Price Quartiles
+description: Quartile distribution of store unit prices.
+calculation_method: percentile
+dataset: store_sales
+column: ss_sales_price
+compression: 1000
+named_quantiles: quartiles
+format: "$#,##0.00"

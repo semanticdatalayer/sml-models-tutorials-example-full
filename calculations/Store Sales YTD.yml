@@ -1,0 +1,10 @@
+unique_name: Store Sales YTD
+object_type: metric_calc
+label: Store Sales YTD
+description: Year-to-date store sales amount along the month drill path.
+# MDX uses role-played names, built from each object's unique_name: the model joins
+# Date Dimension as "Sold {0}", so [Sold Date Dimension].[Sold Date Month Hierarchy].[Sold Calendar Year].
+# The plain names do not resolve.
+expression: "CASE WHEN ISEMPTY([Measures].[Store Sales Amount]) THEN NULL ELSE Aggregate(PeriodsToDate([Sold Date Dimension].[Sold Date Month Hierarchy].[Sold Calendar Year], [Sold Date Dimension].[Sold Date Month Hierarchy].CurrentMember), [Measures].[Store Sales Amount]) END"
+format: "$#,##0.00"
+mdx_aggregation_function: SUM

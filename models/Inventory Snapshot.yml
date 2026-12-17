@@ -1,0 +1,50 @@
+unique_name: Inventory Snapshot
+object_type: model
+label: Inventory Snapshot
+description: Warehouse inventory positions. One row per item, warehouse, and snapshot date. Hidden from deployment via the catalog hidden_models list.
+visible: true
+include_default_drillthrough: true
+
+relationships:
+  - unique_name: inventory_Date_Dimension_Inventory
+    from:
+      dataset: inventory
+      join_columns:
+        - inv_date_sk
+    to:
+      dimension: Date Dimension
+      level: Calendar Day Week
+    role_play: "Inventory {0}"
+  - unique_name: inventory_Date_Dimension_Inventory_1
+    from:
+      dataset: inventory
+      join_columns:
+        - inv_date_sk
+    to:
+      dimension: Date Dimension
+      level: Calendar Day
+    role_play: "Inventory {0}"
+  - unique_name: inventory_Product
+    from:
+      dataset: inventory
+      join_columns:
+        - inv_item_sk
+    to:
+      dimension: Product
+      level: Product
+  - unique_name: inventory_Fulfilling_Warehouse
+    from:
+      dataset: inventory
+      join_columns:
+        - inv_warehouse_sk
+    to:
+      dimension: Fulfilling Warehouse
+      level: Warehouse
+
+metrics:
+  - unique_name: Quantity On Hand EOP
+    folder: Inventory
+  - unique_name: Quantity On Hand BOP
+    folder: Inventory
+  - unique_name: Quantity On Hand Last Child
+    folder: Inventory

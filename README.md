@@ -2,7 +2,7 @@
 
 Reference. Find the feature in the index, open only that file.
 
-TPC-DS retail model (Snowflake `atscale_tutorial_data.tpcds`), SML 1.8. It covers the SML feature surface with realistic metrics and dimensions. Do not load it whole. New to SML? Start with [sml-models-tutorials-example-small](https://github.com/diannewood/sml-models-tutorials-example-small).
+TPC-DS retail model (Snowflake `atscale_tutorial_data.tpcds`), SML 1.8. It covers the SML feature surface with realistic metrics and dimensions. New to SML? Start with [sml-models-tutorials-example-small](https://github.com/diannewood/sml-models-tutorials-example-small).
 
 Check it with `sml-cli validate .`. A "latest supported version" warning is expected.
 
@@ -111,24 +111,6 @@ Feature, then the one file to open.
 | Hidden model, role-played inventory date | `models/Inventory Snapshot.yml` |
 | Composite model, composite `metrics` and `aggregates` | `models/Retail Composite.yml` |
 
-## Engine rules
-
-Mistakes `sml-cli validate` does not catch.
-
-- Do not `role_play` a relationship that targets a dimension with embedded relationships. The prefix also renames the dimensions reached through them (`Bill State`), so the plain dimension stops joining that fact: sales by `State` return NULL with an unrelated-dimensions warning. Customer joins un-role-played for this reason.
-- Do not `role_play` a dimension that carries an in-dimension metric. Fact-measure queries sliced by it crash the planner. Fulfilling Warehouse joins un-role-played.
-- Row-security `use_filter_key: true` with `scope: all` errors on SQL queries (`Unexpected result type from provider query`). Use `false`.
-- Row-security `scope: related` secures dimension-only queries only. Once a measure is selected it is not applied. Use `all` or `fact` to secure measure queries.
-- A fact-scoped row-security join filters only the fact it starts from. Join every fact that has the secured key, or ratios across facts compare filtered rows with unfiltered ones.
-- An attribute filter with `scope: all` applies once for every path from a fact to the secured dimension. Give every fact the same paths: sales and returns each join Customer Address directly (`Sale {0}`, `Return {0}`) and through Customer. If one fact has fewer paths, ratios across facts compare differently filtered rows.
-- Row security applies immediately. The querying login, and the `everyone` group, need rows in `security_users`, or every secured fact query returns NULL.
-- MDX uses role-played query names built from each object's `unique_name`, never its label. Calc-group custom `expression` members must be dimension-free when the dimension is only joined role-played.
-- A composite aggregate may only use dimensions that are un-role-played in the member models.
-- Row security limits which aggregates the engine reads. State Security (`scope: all`, wired in a dimension) keeps the composite aggregate unused; the hinted and system aggregates still serve queries. `agg_store_sales_month` stays unused even without security, cause not found. A UDA may list only row security wired by a model relationship. Design Center also writes `row_security` into a composite aggregate, but `sml-cli validate` rejects it there.
-- Do not count rows by summing a constant `sql: "1"` column. Under `scope: all` row security the engine pads the fact with outer joins and counts the padding rows. Use `count non-null` on a key column (`metrics/Returns Count.yml`).
-- With State Security on, grouped queries return one extra row whose dimension values and measures are all NULL. It comes from the same outer joins; ignore it.
-- A raw `sql:` dataset is sent to the warehouse as written. Quote identifiers yourself, and query it once after deploying; validate and deploy do not run it.
-
 ## Deploy
 
 `security_users` ships with the placeholder login `example_user`. Before deploying, replace it with a real engine login in both the `sql:` and the Snowflake `dialects:` copy. Otherwise secured queries return NULL.
@@ -152,8 +134,6 @@ TPC-DS is generated data. These come from the data, not the model:
 
 ## Not included
 
-- Parent-child hierarchies: not in the spec.
 - `constraint_translation`: in the spec, but no column in this data suits it.
 - `packages`: in the spec ([package.md](https://github.com/semanticdatalayer/SML/blob/main/sml-reference/package.md)), left out so this catalog validates alone.
 - `overrides`: for migrating existing models, not for new ones.
-- Native SCD2: SML has no construct for it. Product, Store and Web Site model it as data only; the engine does not use start/end dates as an as-of range.
